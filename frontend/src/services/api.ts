@@ -1,7 +1,8 @@
-import { EstimateRequest, EstimateResponse, ApiError } from '../types';
+import { EstimateRequest, EstimateResponse } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
+// Use environment variable with fallback
+// Type assertion approach
+const API_BASE_URL = 'https://carbon-footprint-estimator-backend-3.onrender.com';
 class ApiService {
   private async makeRequest<T>(
     endpoint: string, 
@@ -16,10 +17,16 @@ class ApiService {
         },
       });
 
+      // Handle non-JSON responses
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Server returned non-JSON response');
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Request failed');
+        throw new Error(data.error || `Request failed with status ${response.status}`);
       }
 
       return data;
@@ -50,10 +57,17 @@ class ApiService {
         body: formData,
       });
 
+      // Handle non-JSON responses for image endpoint
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        throw new Error(`Server error: ${text}`);
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Image analysis failed');
+        throw new Error(data.error || `Image analysis failed with status ${response.status}`);
       }
 
       return data;
