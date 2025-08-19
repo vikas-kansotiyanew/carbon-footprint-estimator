@@ -58,7 +58,7 @@ export class GeminiService {
         });
       }
       
-      return response.text();
+      return String(response.text());
       
     } catch (error) {
       // Handle rate limiting with exponential backoff
@@ -66,7 +66,8 @@ export class GeminiService {
         console.warn('Rate limit hit. Implementing backoff strategy...');
         
         // Extract retry delay from error (default to 15 seconds)
-        const retryInfo = error.errorDetails?.find(detail => 
+        const typedError = error as any;
+        const retryInfo = typedError.errorDetails?.find((detail: any) => 
           detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
         const delay = retryInfo ? parseInt(retryInfo.retryDelay) || 15000 : 15000;
         
@@ -82,7 +83,8 @@ export class GeminiService {
       }
       
       console.error('Gemini API error:', error);
-      throw new Error(`Failed to analyze with AI: ${error.message}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      throw new Error(`Failed to analyze with AI: ${errorMessage}`);
     }
   }
 
