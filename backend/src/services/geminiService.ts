@@ -40,13 +40,11 @@ export class GeminiService {
         };
         
         result = await model.generateContent({
-          contents: [{ parts: [{ text: prompt }, imagePart] }],
-          tools
+          contents: [{ role: "user", parts: [{ text: prompt }, imagePart] }],
         });
       } else {
         result = await model.generateContent({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
         });
       }
       

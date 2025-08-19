@@ -42,9 +42,9 @@ Desktop.ini
 *.sublime-project
 *.sublime-workspace
 
-# Docker
-docker-compose.override.yml
-**/Dockerfile*
+# # Docker
+# docker-compose.override.yml
+# **/Dockerfile*
 
 # Temporary files
 *.tmp
